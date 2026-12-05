@@ -151,7 +151,11 @@ export default function FullWidthTabs() {
     try {
       // Mengambil data dari Supabase secara paralel
       const [projectsResponse, certificatesResponse, designsResponse] = await Promise.all([
-        supabase.from("projects").select("*").order('id', { ascending: false }),
+        supabase
+          .from("projects")
+          .select("*")
+          .order("is_starred", { ascending: false })
+          .order("sort_order", { ascending: true }),
         supabase.from("certificates").select("*").order('id', { ascending: false }),
         supabase.from("designs").select("*").order('created_at', { ascending: false }),
       ]);

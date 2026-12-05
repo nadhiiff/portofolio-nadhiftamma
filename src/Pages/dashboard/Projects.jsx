@@ -10,6 +10,9 @@ import {
   ExternalLink,
   Github,
   Pencil,
+  Star,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { formatExternalUrl } from "../../utils/formatUrl";
 
@@ -72,7 +75,16 @@ const SkeletonCard = () => (
   </div>
 );
 
-const ProjectCard = ({ project, onDelete, onEdit }) => {
+const ProjectCard = ({
+  project,
+  onDelete,
+  onEdit,
+  onToggleStar,
+  onMoveUp,
+  onMoveDown,
+  canMoveUp,
+  canMoveDown,
+}) => {
   const [imgLoaded, setImgLoaded] = useState(false);
 
   return (
@@ -111,7 +123,7 @@ const ProjectCard = ({ project, onDelete, onEdit }) => {
             ))}
           </div>
         )}
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2 border-t border-white/8">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/8">
           <div className="flex gap-2">
             {project.Link && (
               <a
@@ -134,7 +146,42 @@ const ProjectCard = ({ project, onDelete, onEdit }) => {
               </a>
             )}
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onToggleStar(project)}
+              title={project.is_starred ? "Unstar project" : "Star project"}
+              aria-label={project.is_starred ? "Unstar project" : "Star project"}
+              className={`p-1.5 rounded-lg border transition-colors ${
+                project.is_starred
+                  ? "border-yellow-500/40 bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20"
+                  : "border-white/10 text-gray-500 hover:text-yellow-400 hover:border-yellow-500/30"
+              }`}
+            >
+              <Star
+                className={`w-3.5 h-3.5 ${project.is_starred ? "fill-yellow-400 text-yellow-400" : ""}`}
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => onMoveUp(project)}
+              disabled={!canMoveUp}
+              title="Move up"
+              aria-label="Move up"
+              className="p-1.5 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:border-white/20 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-gray-400 disabled:hover:border-white/10"
+            >
+              <ArrowUp className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onMoveDown(project)}
+              disabled={!canMoveDown}
+              title="Move down"
+              aria-label="Move down"
+              className="p-1.5 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:border-white/20 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-gray-400 disabled:hover:border-white/10"
+            >
+              <ArrowDown className="w-3.5 h-3.5" />
+            </button>
             <button
               onClick={() => onEdit(project)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/25 text-red-400 hover:bg-red-500/10 text-xs transition-colors"
@@ -341,10 +388,14 @@ export default function Projects() {
 
   const fetchProjects = async () => {
     setLoading(true);
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("projects")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("is_starred", { ascending: false })
+      .order("sort_order", { ascending: true });
+    if (error) {
+      console.error("Error fetching projects:", error.message, error);
+    }
     setProjects(data || []);
     setLoading(false);
   };
@@ -366,7 +417,21 @@ export default function Projects() {
     setUploading(true);
     let imgUrl = "";
     if (file) imgUrl = await uploadImage(file);
-    await supabase.from("projects").insert({
+
+    const { data: maxOrderRows, error: maxOrderError } = await supabase
+      .from("projects")
+      .select("sort_order")
+      .order("sort_order", { ascending: false, nullsFirst: false })
+      .limit(1);
+
+    if (maxOrderError) {
+      console.error("Error fetching max sort_order:", maxOrderError.message, maxOrderError);
+    }
+
+    const maxSortOrder = maxOrderRows?.[0]?.sort_order;
+    const nextSortOrder = typeof maxSortOrder === "number" ? maxSortOrder + 1 : 1;
+
+    const { error } = await supabase.from("projects").insert({
       Title: form.Title,
       Description: form.Description,
       Img: imgUrl,
@@ -378,9 +443,57 @@ export default function Projects() {
         .filter(Boolean),
       Link: form.Link,
       Github: form.Github,
+      sort_order: nextSortOrder,
     });
+    if (error) {
+      console.error("Error creating project:", error.message, error);
+      alert(`Failed to create project: ${error.message}`);
+    }
     setShowCreate(false);
     setUploading(false);
+    fetchProjects();
+  };
+
+  const toggleStar = async (project) => {
+    const { error } = await supabase
+      .from("projects")
+      .update({ is_starred: !project.is_starred })
+      .eq("id", project.id);
+    if (error) {
+      console.error("Error updating star status:", error.message, error);
+      alert(`Failed to update star: ${error.message}`);
+      return;
+    }
+    fetchProjects();
+  };
+
+  const moveProject = async (project, direction) => {
+    const isStarred = Boolean(project.is_starred);
+    const sameGroup = projects.filter((p) => Boolean(p.is_starred) === isStarred);
+    const groupIndex = sameGroup.findIndex((p) => p.id === project.id);
+    if (groupIndex === -1) return;
+
+    const targetIndex = direction === "up" ? groupIndex - 1 : groupIndex + 1;
+    if (targetIndex < 0 || targetIndex >= sameGroup.length) return;
+
+    const neighbor = sameGroup[targetIndex];
+    const [res1, res2] = await Promise.all([
+      supabase
+        .from("projects")
+        .update({ sort_order: neighbor.sort_order })
+        .eq("id", project.id),
+      supabase
+        .from("projects")
+        .update({ sort_order: project.sort_order })
+        .eq("id", neighbor.id),
+    ]);
+
+    if (res1.error || res2.error) {
+      const err = res1.error || res2.error;
+      console.error("Error reordering projects:", err.message, err);
+      alert(`Failed to reorder projects: ${err.message}`);
+      return;
+    }
     fetchProjects();
   };
 
@@ -491,14 +604,29 @@ export default function Projects() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {projects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              onDelete={deleteProject}
-              onEdit={setEditProject}
-            />
-          ))}
+          {(() => {
+            const starredProjects = projects.filter((p) => Boolean(p.is_starred));
+            const unstarredProjects = projects.filter((p) => !p.is_starred);
+            return projects.map((project) => {
+              const group = project.is_starred ? starredProjects : unstarredProjects;
+              const groupIdx = group.findIndex((p) => p.id === project.id);
+              const canMoveUp = groupIdx > 0;
+              const canMoveDown = groupIdx !== -1 && groupIdx < group.length - 1;
+              return (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  onDelete={deleteProject}
+                  onEdit={setEditProject}
+                  onToggleStar={toggleStar}
+                  onMoveUp={(p) => moveProject(p, "up")}
+                  onMoveDown={(p) => moveProject(p, "down")}
+                  canMoveUp={canMoveUp}
+                  canMoveDown={canMoveDown}
+                />
+              );
+            });
+          })()}
         </div>
       )}
     </div>
