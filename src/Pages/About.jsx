@@ -1,21 +1,29 @@
-import React, { useEffect, useState, memo, useMemo } from "react"
-import { FileText, Code, Award, Globe, ArrowUpRight, Palette, UserCheck } from "lucide-react"
-import AOS from 'aos'
-import 'aos/dist/aos.css'
+import React, { useEffect, useState, memo, useMemo } from "react";
+import {
+  FileText,
+  Code,
+  Award,
+  Globe,
+  ArrowUpRight,
+  Palette,
+  UserCheck,
+} from "lucide-react";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 // Memoized Components
 const Header = memo(() => (
   <div className="text-center lg:mb-8 mb-2 px-[5%]">
     <div className="inline-block relative group">
-      <h2 
-        className="text-4xl md:text-5xl font-extrabold text-cream font-heading" 
+      <h2
+        className="text-4xl md:text-5xl font-extrabold text-cream font-heading"
         data-aos="zoom-in-up"
         data-aos-duration="600"
       >
         About Me
       </h2>
     </div>
-    <p 
+    <p
       className="mt-2 text-muted max-w-2xl mx-auto text-base sm:text-lg flex items-center justify-center gap-2 font-body"
       data-aos="zoom-in-up"
       data-aos-duration="800"
@@ -27,11 +35,7 @@ const Header = memo(() => (
 
 const ProfileImage = memo(() => (
   <div className="flex justify-end items-center sm:p-12 sm:py-0 sm:pb-0 p-0 py-2 pb-2">
-    <div 
-      className="relative group" 
-      data-aos="fade-up"
-      data-aos-duration="1000"
-    >
+    <div className="relative group" data-aos="fade-up" data-aos-duration="1000">
       {/* Optimized gradient backgrounds with reduced complexity for mobile */}
       <div className="absolute -inset-6 opacity-[25%] z-0 hidden sm:block">
         <div className="absolute inset-0 bg-gradient-to-r from-maroon via-[#7A2E3B] to-[#4A1520] rounded-full blur-2xl animate-spin-slower" />
@@ -42,11 +46,11 @@ const ProfileImage = memo(() => (
       <div className="relative">
         <div className="w-72 h-72 sm:w-80 sm:h-80 rounded-full overflow-hidden shadow-[0_0_40px_rgba(92,26,36,0.3)] transform transition-all duration-700 group-hover:scale-105">
           <div className="absolute inset-0 border-4 border-cream/20 rounded-full z-20 transition-all duration-700 group-hover:border-cream/40 group-hover:scale-105" />
-          
+
           {/* Optimized overlay effects - disabled on mobile */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40 z-10 transition-opacity duration-700 group-hover:opacity-0 hidden sm:block" />
           <div className="absolute inset-0 bg-gradient-to-t from-maroon/20 via-transparent to-[#7A2E3B]/20 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-700 hidden sm:block" />
-          
+
           <img
             src="/professional-photo.png"
             alt="Profile"
@@ -66,49 +70,57 @@ const ProfileImage = memo(() => (
   </div>
 ));
 
-const StatCard = memo(({ icon: Icon, color, value, label, description, animation }) => (
-  <div data-aos={animation} data-aos-duration={1300} className="relative group">
-    <div className="relative z-10 bg-surface/50 backdrop-blur-lg rounded-2xl p-6 border border-maroon/20 overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-2xl h-full flex flex-col justify-between">
-      <div className={`absolute -z-10 inset-0 bg-gradient-to-br ${color} opacity-10 group-hover:opacity-20 transition-opacity duration-300`}></div>
-      
-      <div className="flex items-center justify-between mb-4">
-        <div className="w-16 h-16 rounded-full flex items-center justify-center bg-maroon/10 transition-transform group-hover:rotate-6">
-          <Icon className="w-8 h-8 text-cream" />
-        </div>
-        <span 
-          className="text-4xl font-bold text-cream font-heading"
-          data-aos="fade-up-left"
-          data-aos-duration="1500"
-          data-aos-anchor-placement="top-bottom"
-        >
-          {value}
-        </span>
-      </div>
+const StatCard = memo(
+  ({ icon: Icon, color, value, label, description, animation }) => (
+    <div
+      data-aos={animation}
+      data-aos-duration={1300}
+      className="relative group"
+    >
+      <div className="relative z-10 bg-surface/50 backdrop-blur-lg rounded-2xl p-6 border border-maroon/20 overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-2xl h-full flex flex-col justify-between">
+        <div
+          className={`absolute -z-10 inset-0 bg-gradient-to-br ${color} opacity-10 group-hover:opacity-20 transition-opacity duration-300`}
+        ></div>
 
-      <div>
-        <p 
-          className="text-sm uppercase tracking-wider text-cream/80 mb-2 font-body"
-          data-aos="fade-up"
-          data-aos-duration="800"
-          data-aos-anchor-placement="top-bottom"
-        >
-          {label}
-        </p>
-        <div className="flex items-center justify-between">
-          <p 
-            className="text-xs text-muted font-body"
-            data-aos="fade-up"
-            data-aos-duration="1000"
+        <div className="flex items-center justify-between mb-4">
+          <div className="w-16 h-16 rounded-full flex items-center justify-center bg-maroon/10 transition-transform group-hover:rotate-6">
+            <Icon className="w-8 h-8 text-cream" />
+          </div>
+          <span
+            className="text-4xl font-bold text-cream font-heading"
+            data-aos="fade-up-left"
+            data-aos-duration="1500"
             data-aos-anchor-placement="top-bottom"
           >
-            {description}
+            {value}
+          </span>
+        </div>
+
+        <div>
+          <p
+            className="text-sm uppercase tracking-wider text-cream/80 mb-2 font-body"
+            data-aos="fade-up"
+            data-aos-duration="800"
+            data-aos-anchor-placement="top-bottom"
+          >
+            {label}
           </p>
-          <ArrowUpRight className="w-4 h-4 text-cream/50 group-hover:text-cream transition-colors" />
+          <div className="flex items-center justify-between">
+            <p
+              className="text-xs text-muted font-body"
+              data-aos="fade-up"
+              data-aos-duration="1000"
+              data-aos-anchor-placement="top-bottom"
+            >
+              {description}
+            </p>
+            <ArrowUpRight className="w-4 h-4 text-cream/50 group-hover:text-cream transition-colors" />
+          </div>
         </div>
       </div>
     </div>
-  </div>
-));
+  ),
+);
 
 const AboutPage = () => {
   // Memoized calculations
@@ -121,46 +133,56 @@ const AboutPage = () => {
 
   useEffect(() => {
     const updateStats = () => {
-      const storedProjects = JSON.parse(localStorage.getItem("projects") || "[]");
+      const storedProjects = JSON.parse(
+        localStorage.getItem("projects") || "[]",
+      );
       const storedDesigns = JSON.parse(localStorage.getItem("designs") || "[]");
-      const storedCertificates = JSON.parse(localStorage.getItem("certificates") || "[]");
-      
+      const storedCertificates = JSON.parse(
+        localStorage.getItem("certificates") || "[]",
+      );
+
       const startDate = new Date("2024-01-01");
       const today = new Date();
-      const experience = today.getFullYear() - startDate.getFullYear() -
-        (today < new Date(today.getFullYear(), startDate.getMonth(), startDate.getDate()) ? 1 : 0);
+      const experience =
+        today.getFullYear() -
+        startDate.getFullYear() -
+        (today <
+        new Date(today.getFullYear(), startDate.getMonth(), startDate.getDate())
+          ? 1
+          : 0);
 
       setStats({
         totalProjects: storedProjects.length,
         totalDesigns: storedDesigns.length,
         totalCertificates: storedCertificates.length,
-        YearExperience: experience
+        YearExperience: experience,
       });
     };
 
     updateStats();
 
-    window.addEventListener('storage', updateStats);
-    window.addEventListener('portfolioDataUpdated', updateStats);
+    window.addEventListener("storage", updateStats);
+    window.addEventListener("portfolioDataUpdated", updateStats);
 
     return () => {
-      window.removeEventListener('storage', updateStats);
-      window.removeEventListener('portfolioDataUpdated', updateStats);
+      window.removeEventListener("storage", updateStats);
+      window.removeEventListener("portfolioDataUpdated", updateStats);
     };
   }, []);
 
-  const { totalProjects, totalDesigns, totalCertificates, YearExperience } = stats;
+  const { totalProjects, totalDesigns, totalCertificates, YearExperience } =
+    stats;
 
   // Optimized AOS initialization
   useEffect(() => {
     const initAOS = () => {
       AOS.init({
-        once: false, 
+        once: false,
       });
     };
 
     initAOS();
-    
+
     // Debounced resize handler
     let resizeTimer;
     const handleResize = () => {
@@ -168,63 +190,65 @@ const AboutPage = () => {
       resizeTimer = setTimeout(initAOS, 250);
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener("resize", handleResize);
       clearTimeout(resizeTimer);
     };
   }, []);
 
   // Memoized stats data
-  const statsData = useMemo(() => [
-    {
-      icon: Code,
-      color: "from-maroon to-[#7A2E3B]",
-      value: totalProjects,
-      label: "Total Projects",
-      description: "Innovative web solutions crafted",
-      animation: "fade-right",
-    },
-    {
-      icon: Palette,
-      color: "from-[#7A2E3B] to-maroon",
-      value: totalDesigns,
-      label: "Total Design Projects",
-      description: "Creative design concepts",
-      animation: "fade-up",
-    },
-    {
-      icon: Award,
-      color: "from-[#7A2E3B] to-maroon",
-      value: totalCertificates,
-      label: "Certificates",
-      description: "Professional skills validated",
-      animation: "fade-up",
-    },
-    {
-      icon: Globe,
-      color: "from-maroon to-[#7A2E3B]",
-      value: YearExperience,
-      label: "Years of Experience",
-      description: "Continuous learning journey",
-      animation: "fade-left",
-    },
-  ], [totalProjects, totalDesigns, totalCertificates, YearExperience]);
+  const statsData = useMemo(
+    () => [
+      {
+        icon: Code,
+        color: "from-maroon to-[#7A2E3B]",
+        value: totalProjects,
+        label: "Total Projects",
+        description: "Innovative web solutions crafted",
+        animation: "fade-right",
+      },
+      {
+        icon: Palette,
+        color: "from-[#7A2E3B] to-maroon",
+        value: totalDesigns,
+        label: "Total Design Projects",
+        description: "Creative design concepts",
+        animation: "fade-up",
+      },
+      {
+        icon: Award,
+        color: "from-[#7A2E3B] to-maroon",
+        value: totalCertificates,
+        label: "Certificates",
+        description: "Professional skills validated",
+        animation: "fade-up",
+      },
+      {
+        icon: Globe,
+        color: "from-maroon to-[#7A2E3B]",
+        value: YearExperience,
+        label: "Years of Experience",
+        description: "Continuous learning journey",
+        animation: "fade-left",
+      },
+    ],
+    [totalProjects, totalDesigns, totalCertificates, YearExperience],
+  );
 
   return (
     <div
-      className="h-auto pb-[10%] text-cream overflow-hidden px-[5%] sm:px-[5%] lg:px-[10%] mt-10 sm-mt-0" 
+      className="h-auto pb-[10%] text-cream overflow-hidden px-[5%] sm:px-[5%] lg:px-[10%] mt-10 sm-mt-0"
       id="About"
-     itemScope
-  itemType="https://schema.org/Person"
-
+      itemScope
+      itemType="https://schema.org/Person"
     >
       <Header />
 
       <div className="w-full mx-auto pt-8 sm:pt-12 relative">
         <div className="flex flex-col-reverse lg:grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           <div className="space-y-6 text-center lg:text-left">
-            <h2 
+            <h2
               className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading"
               data-aos="fade-right"
               data-aos-duration="1000"
@@ -232,7 +256,7 @@ const AboutPage = () => {
               <span className="text-xl sm:text-2xl font-semibold text-[#831826]">
                 Hello, I'm
               </span>
-              <span 
+              <span
                 className="block mt-2 text-cream text-3xl sm:text-3xl md:text-4xl font-bold"
                 data-aos="fade-right"
                 data-aos-duration="1300"
@@ -241,56 +265,69 @@ const AboutPage = () => {
                 Muh. Nadhiftamma Ayatilla A.P
               </span>
             </h2>
-            
-            <p 
+
+            <p
               className="text-base sm:text-lg lg:text-xl text-muted leading-relaxed text-justify pb-4 sm:pb-0 font-body"
               data-aos="fade-right"
               data-aos-duration="1500"
             >
-        I am an Informatics Engineering student at Hasanuddin University, focused on Fullstack Development and Graphic Design. 
-I strive to create engaging digital experiences and deliver the best solutions in every project I work on.
-                  </p>
+              I am an Informatics Engineering student at Hasanuddin University,
+              focused on Fullstack Development and Graphic Design. I strive to
+              create engaging digital experiences and deliver the best solutions
+              in every project I work on.
+            </p>
 
-               {/* Quote Section */}
-      <div 
-        className="relative bg-gradient-to-br from-maroon/5 via-transparent to-[#7A2E3B]/5 border border-maroon/30 rounded-2xl p-4 my-6 backdrop-blur-md shadow-2xl overflow-hidden"
-        data-aos="fade-up"
-        data-aos-duration="1700"
-      >
-        {/* Floating orbs background */}
-        <div className="absolute top-2 right-4 w-16 h-16 bg-gradient-to-r from-maroon/20 to-[#7A2E3B]/20 rounded-full blur-xl"></div>
-        <div className="absolute -bottom-4 -left-2 w-12 h-12 bg-gradient-to-r from-[#7A2E3B]/20 to-maroon/20 rounded-full blur-lg"></div>
-        
-        {/* Quote icon */}
-        <div className="absolute top-3 left-4 text-maroon opacity-30">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h4v10h-10z"/>
-          </svg>
-        </div>
-        
-        <blockquote className="text-cream/80 text-center lg:text-left italic font-medium text-sm relative z-10 pl-6 font-body">
-          "Less talk, less overthinking, just action."
-        </blockquote>
-      </div>
+            {/* Quote Section */}
+            <div
+              className="relative bg-gradient-to-br from-maroon/5 via-transparent to-[#7A2E3B]/5 border border-maroon/30 rounded-2xl p-4 my-6 backdrop-blur-md shadow-2xl overflow-hidden"
+              data-aos="fade-up"
+              data-aos-duration="1700"
+            >
+              {/* Floating orbs background */}
+              <div className="absolute top-2 right-4 w-16 h-16 bg-gradient-to-r from-maroon/20 to-[#7A2E3B]/20 rounded-full blur-xl"></div>
+              <div className="absolute -bottom-4 -left-2 w-12 h-12 bg-gradient-to-r from-[#7A2E3B]/20 to-maroon/20 rounded-full blur-lg"></div>
+
+              {/* Quote icon */}
+              <div className="absolute top-3 left-4 text-maroon opacity-30">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h4v10h-10z" />
+                </svg>
+              </div>
+
+              <blockquote className="text-cream/80 text-center lg:text-left italic font-medium text-sm relative z-10 pl-6 font-body">
+                "Less talk, less overthinking, just action."
+              </blockquote>
+            </div>
 
             <div className="flex flex-col lg:flex-row items-center lg:items-start gap-4 lg:gap-4 lg:px-0 w-full">
-              <a href="https://drive.google.com/file/d/1da3tqcSxLWTtqNA9vboR_5h0zIEJI8Qz/view?usp=sharing" target="_blank" rel="noopener noreferrer" className="w-full lg:w-auto">
-              <button 
-                data-aos="fade-up"
-                data-aos-duration="800"
-                className="w-full lg:w-auto sm:px-6 py-2 sm:py-3 rounded-lg bg-gradient-to-r from-maroon to-[#7A2E3B] text-cream font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center lg:justify-start gap-2 shadow-lg hover:shadow-xl font-body"
+              <a
+                href="https://drive.google.com/file/d/18oB6ILFLC1RG-XD8Hlvu0kurreQiGGtc/view?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full lg:w-auto"
               >
-                <FileText className="w-4 h-4 sm:w-5 sm:h-5" /> See my experience
-              </button>
+                <button
+                  data-aos="fade-up"
+                  data-aos-duration="800"
+                  className="w-full lg:w-auto sm:px-6 py-2 sm:py-3 rounded-lg bg-gradient-to-r from-maroon to-[#7A2E3B] text-cream font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center lg:justify-start gap-2 shadow-lg hover:shadow-xl font-body"
+                >
+                  <FileText className="w-4 h-4 sm:w-5 sm:h-5" /> See my
+                  experience
+                </button>
               </a>
               <a href="#Portofolio" className="w-full lg:w-auto">
-              <button 
-                data-aos="fade-up"
-                data-aos-duration="1000"
-                className="w-full lg:w-auto sm:px-6 py-2 sm:py-3 rounded-lg border border-maroon/50 text-cream font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center lg:justify-start gap-2 hover:bg-maroon/10 font-body"
-              >
-                <Code className="w-4 h-4 sm:w-5 sm:h-5" /> View Projects
-              </button>
+                <button
+                  data-aos="fade-up"
+                  data-aos-duration="1000"
+                  className="w-full lg:w-auto sm:px-6 py-2 sm:py-3 rounded-lg border border-maroon/50 text-cream font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center lg:justify-start gap-2 hover:bg-maroon/10 font-body"
+                >
+                  <Code className="w-4 h-4 sm:w-5 sm:h-5" /> View Projects
+                </button>
               </a>
             </div>
           </div>
@@ -309,11 +346,18 @@ I strive to create engaging digital experiences and deliver the best solutions i
 
       <style jsx>{`
         @keyframes float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-20px); }
+          0%,
+          100% {
+            transform: translateY(0);
+          }
+          50% {
+            transform: translateY(-20px);
+          }
         }
         @keyframes spin-slower {
-          to { transform: rotate(360deg); }
+          to {
+            transform: rotate(360deg);
+          }
         }
         .animate-bounce-slow {
           animation: bounce 3s infinite;
