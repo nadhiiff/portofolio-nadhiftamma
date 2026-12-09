@@ -26,9 +26,9 @@ const socialLinks = [
   {
     name: "GitHub",
     displayName: "Github",
-    subText: "@nadhiftamma",
+    subText: "@nadhiiff",
     icon: Github,
-    url: "https://github.com/nadhiftamma/",
+    url: "https://github.com/nadhiiff/",
     color: "#ffffff",
     gradient: "from-[#333] to-[#24292e]",
   },
